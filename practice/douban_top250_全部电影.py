@@ -12,7 +12,6 @@ url = "https://movie.douban.com/top250"
 # 加入了 Cookie，并且把 User-Agent 补全了一点，伪装真实浏览器
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Cookie": "bid=xmXfziOEkFs; _pk_id.100001.4cf6=7f9eda6253c9595c.1793182192.; __utmz=30149280.1793182193.1.1.utmcsr=cn.bing.com|utmccn=(referral)|utmcmd=referral|utmcct=/; __utmz=223695111.1793182193.1.1.utmcsr=cn.bing.com|utmccn=(referral)|utmcmd=referral|utmcct=/; _pk_ref.100001.4cf6=%5B%22%22%2C%22%22%2C1793786811%2C%22https%3A%2F%2Fcn.bing.com%2F%22%5D; _pk_ses.100001.4cf6=1; ap_v=0,6.0; __utma=30149280.1661702591.1793182193.1793182193.1793786812.2; __utmb=30149280.0.10.1793786812; __utmc=30149280; __utma=223695111.905406231.1793182193.1793182193.1793786812.2; __utmb=223695111.0.10.1793786812; __utmc=223695111"
 }
 html = requests.get(url, headers=headers).text  # 发起解码许可
 all_movies = []
