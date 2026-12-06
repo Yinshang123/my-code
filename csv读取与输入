@@ -1,0 +1,39 @@
+from openpyxl import load_workbook
+
+wb = load_workbook("Dedyers.xlsx")
+ws = wb.worksheets[0]
+
+result = []
+for row in ws.iter_rows():
+    result.append([cell.value for cell in row])
+
+print(result)  # 循环结束后打印一次
+
+# 求和：跳过表头（从索引 1 开始），且跳过非数字/空值
+total = 0
+for i in range(1, len(result)):
+    value = result[i][1]          # 第二列（索引 1）
+    if isinstance(value, (int, float)):   # 只累加数字
+        total += value
+    else:
+        print(f"第 {i} 行第二列不是数字，跳过: {value!r}")
+
+print(f"The sum of the second column is :{total}")
+# csv 模块读取 CSV 文件的基础示例
+import csv  # csv为标准库，不受Excel的限制
+with open("file.csv", newline="", encoding="utf-8")as f:
+    csv_data = csv.reader(f)  # 创建一个读取器对象（迭代器）
+    for row in csv_data:
+        print(row)
+
+import csv
+with open("file.csv", newline="", encoding="utf-8") as f:
+    for row in csv.reader(f):
+        print(row)
+# 关于读取csv内的数据
+
+# 写入
+with open("out.csv", newline="", encoding="utf-8-sig") as f:
+    csv_write = csv.writer(f)
+    csv_write.writerow(["name", "age", "gender"])
+    csv_write.writerow(["张三", 18, "男"])
