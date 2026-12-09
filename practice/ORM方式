@@ -1,0 +1,36 @@
+from sqlalchemy import create_engine, Column, Integer, String
+from sqlalchemy.orm import sessionmaker, declarative_base
+
+dbpath = "database.db"
+engine = create_engine("sqlite:///%s" % dbpath, echo=True)
+
+Base = declarative_base()
+
+
+class People(Base):
+    __tablename__ = "people"
+    id = Column(Integer, primary_key=True)
+    name = Column(String)
+    count = Column(Integer)
+
+
+Base.metadata.create_all(engine)   # 建表
+
+Session = sessionmaker(bind=engine)
+session = Session()
+
+new1 = People(name="Bob",   count=34)
+new2 = People(name="Tonny", count=21)
+new3 = People(name="Anne",  count=19)
+new4 = People(name="Ben",   count=90)
+new5 = People(name="Anny",  count=79)
+new6 = People(name="Jack",  count=80)
+new7 = People(name="Jill",  count=35)
+
+session.add_all([new1, new2, new3, new4, new5, new6, new7])
+session.commit()   # 要 commit，否则数据不落库
+
+for p in session.query(People).all():
+    print(p.name, p.count)
+
+session.close()
