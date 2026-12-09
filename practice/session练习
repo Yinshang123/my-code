@@ -1,0 +1,32 @@
+from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, select
+from sqlalchemy.orm import sessionmaker
+
+dbPath = "database.db"
+engine = create_engine(f"sqlite:///{dbPath}", echo=True)
+# engine 连接管理数据库
+# echo=True 打印 SQL，便于学习
+metadata = MetaData()  # 表注册表
+
+people = Table(
+    "people", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String),
+    Column("count", Integer),
+)
+
+metadata.create_all(engine)          # 创建表，真正利用
+
+Session = sessionmaker(bind=engine)
+session = Session()
+
+session.execute(people.insert(), [  # session会话，事务
+    {"name": "Bob",   "count": 23},
+    {"name": "Grace", "count": 27},
+])
+session.commit()
+
+result = session.execute(select(people)).fetchall()
+for row in result:
+    print(row)
+
+session.close()
