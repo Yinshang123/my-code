@@ -1,0 +1,28 @@
+import smtplib
+import ssl
+from email.message import EmailMessage
+
+SMTP_SERVER = "smtp.qq.com"  # 写上SMTP服务器地址
+SMTP_PORT = 587  # 写上SMTP服务器端口号，587是TLS端口，468是SSL端口
+sender = "自己邮件@com"
+password = "授权码"  # 写上的授权码
+recipients = "收件人邮箱"  # 写上收件人邮箱
+
+# 创建邮件内容对象
+msg = EmailMessage()
+msg["suject"] = "python SMTP练习"
+msg["From"] = sender
+msg["to"] = recipients
+msg.set_content("this is an email for practice")
+
+# 创建ssl上下文（负责证书验证
+context = ssl.create_default_context()
+
+# 连接服务器
+with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as smtp_obj:
+    smtp_obj.ehlo()                        # 打招呼（加密前）
+    smtp_obj.starttls(context=context)      # 升级为加密连接
+    smtp_obj.ehlo()                        # 加密后再打招呼（推荐）
+    smtp_obj.login(sender, password)        # 登录
+    smtp_obj.send_message(msg)              # 发送
+    print("发送成功")
