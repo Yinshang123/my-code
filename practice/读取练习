@@ -1,0 +1,63 @@
+import imaplib
+import email
+import ssl
+from email.header import decode_header  # 解码
+
+# 辅助的函数，把任意的头部字段变为可读中文
+
+
+def decode_str(s):
+    """解码头部字段"""
+    parts = decode_header(s)
+    result = ""
+    for text, charset in parts:
+        if isinstance(text, bytes):
+            # 按utf—8处理
+            result += text.decode(charset or "utf-8")
+            # result=result+text.decode()
+        else:
+            result += text
+            # result = result+text
+    return result
+
+
+imap_server = "imap.xx.com"
+sender = "@xx.com"  # 发送邮箱
+password = "password"  # 授权码
+
+# 建立ssl加密连接
+context = ssl.create_default_context()  # 创建一个ssl上下文
+# 有括号是调用函数
+M = imaplib.IMAP4_SSL(imap_server, ssl_context=context)  # 这里连接是上部分设置的地方
+M.login(sender, password)
+
+# 选中邮件箱
+result = M.select("inbox")  # result是一个元组
+status = result[0]  # 第一个元素
+data = result[1]  # 第二个元素
+
+print("the number:", data[0].decode())
+
+# 搜索所有邮件
+result = M.search(None, "ALL")
+status = result[0]
+data = result[1]
+mail_ids = data[0].split()
+print("email_id_list:", mail_ids)
+
+# 取最新一封（id最大的）
+if mail_ids:
+    latest_id = mail_ids[-1]
+    result = M.fetch(latest_id, "(RFC822)")
+    status = result[0]
+    data = result[1]
+    raw_email = data[0][1]  # 原始字节流
+
+# 解析
+msg = email.message_from_bytes(raw_email)
+subject = msg["Subject"]
+print("theme:", decode_str(subject) if subject else "(无主题)")
+print("people:", decode_str(msg["From"]))
+
+# 退出
+M.logout()
